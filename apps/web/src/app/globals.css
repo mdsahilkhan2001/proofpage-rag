@@ -1,0 +1,42 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/source-serif-4";
+
+/* One idea: ink on paper, and a highlighter. Yellow always means "this is the evidence". */
+@theme {
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-doc: "Source Serif 4 Variable", Georgia, serif;
+
+  --color-ink: #15202b;
+  --color-soft: #55626f;
+  --color-faint: #8a96a3;
+  --color-line: #dfe4e9;
+  --color-desk: #f3f5f7;
+  --color-paper: #ffffff;
+  --color-mark: #ffe066;
+  --color-mark-soft: #fff6d1;
+  --color-good: #18794e;
+  --color-warn: #8f5300;
+  --color-warn-soft: #fff4e0;
+  --color-bad: #b42318;
+  --color-bad-soft: #fdeceb;
+}
+
+@layer base {
+  body {
+    @apply bg-desk text-ink antialiased;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ink;
+  }
+  button:not(:disabled),
+  [role="button"] {
+    cursor: pointer;
+  }
+}
+
+@utility marked {
+  background: linear-gradient(transparent 55%, var(--color-mark) 55%, var(--color-mark) 92%, transparent 92%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
