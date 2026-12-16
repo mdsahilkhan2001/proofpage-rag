@@ -4,6 +4,8 @@ Upload your PDFs, ask in plain words, and see the exact line each answer came fr
 
 **[Watch the demo video](https://www.loom.com/share/dafd155d407841e9b17e2a6067c3c15e)** (3 minutes)
 
+**[Read the project report](docs/ProofPage-Report.pdf)** (PDF, 10 pages): diagrams, every main tool explained, and how it was built
+
 ![An answer with its source line marked in the PDF](docs/screenshot.png)
 
 *Ask a question and click the source. The PDF opens on that page with the line marked.*
