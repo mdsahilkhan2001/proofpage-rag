@@ -1,0 +1,27 @@
+{
+  "name": "proofpage",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "workspaces": ["packages/*", "apps/*"],
+  "scripts": {
+    "start": "docker compose up --build",
+    "dev:db": "docker compose -f docker-compose.dev.yml up -d --wait",
+    "dev:api": "npm run dev -w @proofpage/api",
+    "dev:worker": "npm run dev:worker -w @proofpage/api",
+    "dev:web": "npm run dev -w @proofpage/web",
+    "migrate": "npm run migrate -w @proofpage/api",
+    "test": "npm run test -w @proofpage/api",
+    "typecheck": "npm run typecheck --workspaces",
+    "lint": "eslint .",
+    "build": "npm run build -w @proofpage/api && npm run build -w @proofpage/web"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.0",
+    "eslint": "^9.39.0",
+    "eslint-config-next": "16.5.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0"
+  }
+}

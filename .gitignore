@@ -1,0 +1,24 @@
+node_modules/
+dist/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# uploaded files and test documents
+storage/
+eval/files/
+*.log
+.DS_Store
+npm-debug.log*
+.vscode/
+.idea/
+.claude/settings.local.json

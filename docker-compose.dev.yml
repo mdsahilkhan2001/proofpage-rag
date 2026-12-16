@@ -1,0 +1,22 @@
+name: proofpage-dev
+
+# Database only, for local development and tests.
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: proofpage
+      POSTGRES_PASSWORD: proofpage
+      POSTGRES_DB: proofpage
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U proofpage -d proofpage"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  db:

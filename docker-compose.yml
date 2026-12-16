@@ -1,0 +1,85 @@
+name: proofpage
+
+# One command: docker compose up --build
+# Only the web app is reachable from outside. The database and API stay internal.
+
+x-api: &api
+  build:
+    context: .
+    dockerfile: apps/api/Dockerfile
+  image: proofpage-api
+  environment: &api-env
+    NODE_ENV: production
+    DATABASE_URL: postgres://proofpage:${POSTGRES_PASSWORD:-proofpage}@db:5432/proofpage
+    STORAGE_DIR: /data
+    APP_URL: ${APP_URL:-http://localhost:3000}
+    AI_API_KEY: ${AI_API_KEY:-}
+    AI_BASE_URL: ${AI_BASE_URL:-https://api.openai.com/v1}
+    EMBEDDING_MODEL: ${EMBEDDING_MODEL:-text-embedding-3-small}
+    ANSWER_MODEL: ${ANSWER_MODEL:-gpt-6-luna}
+    MAX_QUESTIONS_PER_USER_PER_DAY: ${MAX_QUESTIONS_PER_USER_PER_DAY:-100}
+    MAX_QUESTIONS_PER_DAY: ${MAX_QUESTIONS_PER_DAY:-1000}
+    MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-25}
+    MAX_PDF_PAGES: ${MAX_PDF_PAGES:-500}
+    MAX_DOCUMENTS_PER_USER: ${MAX_DOCUMENTS_PER_USER:-50}
+    SESSION_DAYS: ${SESSION_DAYS:-7}
+  volumes:
+    - files:/data
+
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: proofpage
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-proofpage}
+      POSTGRES_DB: proofpage
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U proofpage -d proofpage"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  # Runs once. api and worker wait for it, so migrations can't race.
+  migrate:
+    <<: *api
+    command: ["node", "dist/migrate.js"]
+    depends_on:
+      db: { condition: service_healthy }
+    restart: "no"
+
+  api:
+    <<: *api
+    command: ["node", "dist/server.js"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/api/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  worker:
+    <<: *api
+    command: ["node", "dist/worker.js"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    stop_grace_period: 20s
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    depends_on:
+      api: { condition: service_healthy }
+    restart: unless-stopped
+
+volumes:
+  db:
+  files:
